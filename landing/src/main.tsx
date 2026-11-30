@@ -21,7 +21,9 @@ function Root() {
   }, [])
 
   // Aceita com e sem "#" e o atalho /whatsapp (igual ao site da Bixs); os caminhos sem # são reescritos no vercel.json
-  const path = window.location.pathname.replace(/\/$/, '')
+  // Tira o prefixo do build (ex.: /limpanome/ quando o site fica numa subpasta)
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const path = window.location.pathname.replace(/\/$/, '').slice(window.location.pathname.startsWith(base) ? base.length : 0)
   const isWhatsAppPage = WHATSAPP_PAGE_PATHS.some((p) => hash === `#${p}` || path === p)
   return isWhatsAppPage ? <WhatsAppConnectPage /> : <App />
 }
