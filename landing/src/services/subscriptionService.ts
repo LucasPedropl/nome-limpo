@@ -189,11 +189,21 @@ export const subscriptionService = {
   /**
    * Código do cadastro no e-mail. E-mail já cadastrado não recebe código: entra com a senha.
    */
-  async sendSignupCode(email: string): Promise<{ status: 'sent'; expiresAt: number } | { status: 'exists' }> {
+  async sendSignupCode(params: {
+    email: string
+    document: string
+    customerName: string
+  }): Promise<{ status: 'sent'; expiresAt: number } | { status: 'exists' }> {
     try {
+      // Desde 28/11/2026 a Bixs exige o CPF já no envio do código (só e-mail → 400 "CPF inválido")
       const res = await bixsCustomerRequest<{ expires_in_seconds?: number } | null>('v1/auth/register/person/send-code', {
         method: 'POST',
-        body: { email },
+        body: {
+          email: params.email.trim().toLowerCase(),
+          cpf: params.document.replace(/\D/g, ''),
+          name: params.customerName.trim(),
+          plan_id: PLAN_ID,
+        },
       })
       const seconds = Number(res?.expires_in_seconds) || 900
       return { status: 'sent', expiresAt: Date.now() + seconds * 1000 }

@@ -96,7 +96,11 @@ export function CheckoutModal({
     try {
       setFormData(data)
       if (isPlanCheckout(data.docType)) {
-        const sent = await subscriptionService.sendSignupCode(data.email)
+        const sent = await subscriptionService.sendSignupCode({
+          email: data.email,
+          document: data.document,
+          customerName: data.customerName,
+        })
         if (sent.status === 'exists') {
           // E-mail com conta: entra com a senha digitada, sem código
           await startPlanCheckout(data)
@@ -282,7 +286,11 @@ export function CheckoutModal({
                 : { valid: false, message: 'O código deve ter exatamente 6 dígitos numéricos.' },
             resendCode: async () => {
               try {
-                const sent = await subscriptionService.sendSignupCode(formData.email)
+                const sent = await subscriptionService.sendSignupCode({
+                  email: formData.email,
+                  document: formData.document,
+                  customerName: formData.customerName,
+                })
                 return sent.status === 'sent'
                   ? { success: true, message: '', expiresAt: sent.expiresAt, emailDestino: formData.email }
                   : { success: false, message: 'Este e-mail já tem cadastro. Volte e informe a senha dessa conta.', expiresAt: 0 }
